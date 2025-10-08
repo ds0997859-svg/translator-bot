@@ -1,7 +1,9 @@
 import telebot
 from deep_translator import GoogleTranslator
 from langdetect import detect
+import time
 
+# 🔑 Твой токен
 bot = telebot.TeleBot("8455094547:AAHzmlXOOerZS0BZoEOVfSrl-zO4BsYSLPM")
 
 @bot.message_handler(func=lambda message: True)
@@ -13,6 +15,7 @@ def translate_message(message):
 
         src_lang = detect(message.text)
 
+        # Определяем направление перевода
         if src_lang == "ru":
             translated = GoogleTranslator(source='ru', target='en').translate(message.text)
         else:
@@ -21,7 +24,13 @@ def translate_message(message):
         bot.send_message(message.chat.id, translated)
 
     except Exception as e:
-        bot.send_message(message.chat.id, f"Ошибка перевода: {str(e)}")
+        bot.send_message(message.chat.id, f"⚠️ Ошибка перевода: {str(e)}")
 
-if __name__ == "__main__":
-    bot.polling(none_stop=True)
+# 🔄 Безопасный запуск polling, чтобы бот не останавливался при обрыве
+while True:
+    try:
+        print("✅ Бот запущен и готов к работе!")
+        bot.polling(none_stop=True, timeout=60, long_polling_timeout=60)
+    except Exception as e:
+        print(f"⚠️ Ошибка соединения: {e}\nПерезапуск через 5 секунд...")
+        time.sleep(5)
